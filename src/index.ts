@@ -3,13 +3,10 @@ import {Hono} from "hono";
 import {cors} from "hono/cors";
 import {auth} from "./lib/auth";
 import householdRouter from "./handlers/household";
+import type {HonoAppContext} from "./types/api";
+import taskRouter from "./handlers/task";
 
-const app = new Hono<{
-    Variables: {
-        user: typeof auth.$Infer.Session.user | null;
-        session: typeof auth.$Infer.Session.session | null;
-    }
-}>().basePath("/api");
+const app = new Hono<HonoAppContext>().basePath("/api");
 
 app.use("/auth/**", cors({
     origin: "*",
@@ -56,6 +53,7 @@ app.get("/session", (c) => {
 });
 
 app.route('/households', householdRouter);
+app.route('/tasks', taskRouter);
 
 const rawPort = (process.env.PORT ?? "").trim();
 const parsedPort = rawPort.length > 0 ? Number(rawPort) : Number.NaN;

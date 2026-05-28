@@ -3,13 +3,9 @@ import {createHouseholdSchema, joinHouseholdSchema} from "../validation/househol
 import prisma from "../lib/prisma";
 import {createUniqueInviteCode} from "../lib/utils";
 import {auth} from "../lib/auth";
+import type {HonoAppContext} from "../types/api";
 
-const householdRouter = new Hono<{
-    Variables: {
-        user: typeof auth.$Infer.Session.user | null;
-        session: typeof auth.$Infer.Session.session | null;
-    }
-}>();
+const householdRouter = new Hono<HonoAppContext>();
 
 // create a new household
 householdRouter.post("/", async (c) => {
