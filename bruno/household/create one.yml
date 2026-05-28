@@ -1,0 +1,21 @@
+info:
+  name: create one
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/households"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Coloc Strasbourg"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

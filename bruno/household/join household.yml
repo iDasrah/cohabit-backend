@@ -1,0 +1,21 @@
+info:
+  name: join household
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/households/join"
+  body:
+    type: json
+    data: |-
+      {
+        "inviteCode": "20N8LK"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
