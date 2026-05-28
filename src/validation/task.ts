@@ -27,3 +27,13 @@ export const updateTaskSchema = z.object({
     currentAssigneeId: z.string().optional(),
     dueDate: z.iso.datetime().optional()
 });
+
+export const assignTaskSchema = z.object({
+    assigneeId: z.string().min(1, "Assignee ID is required"),
+});
+
+export const completeTaskSchema = z.object({
+    photoBefore: z.string().optional(),
+    photoAfter: z.string().optional(),
+    comment: z.string().optional(),
+});
