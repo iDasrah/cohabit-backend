@@ -2,7 +2,6 @@ import {Hono} from "hono";
 import {createHouseholdSchema, joinHouseholdSchema} from "../validation/household";
 import prisma from "../lib/prisma";
 import {createUniqueInviteCode} from "../lib/utils";
-import {auth} from "../lib/auth";
 import type {HonoAppContext} from "../types/api";
 
 const householdRouter = new Hono<HonoAppContext>();
@@ -71,6 +70,37 @@ householdRouter.post("/join", async (c) => {
     } catch (e) {
         console.error("Error joining household:", e);
         return c.json({ error: "Failed to join household" }, 500);
+    }
+});
+
+// get household members
+householdRouter.get("/:householdId/members", async (c) => {
+    const session = c.get("session");
+    const user = c.get("user");
+    const householdId = c.req.param('householdId');
+
+    if (!session || !user) {
+        return c.json({ error: "Unauthorized" }, 401);
+    }
+
+    try {
+        const members = await prisma.householdMember.findMany({
+            where: { householdId },
+            include: {
+                user: {
+                    select: {
+                        id: true,
+                        name: true,
+                        email: true,
+                    }
+                }
+            }
+        });
+
+        return c.json(members);
+    } catch (e) {
+        console.error("Error fetching household members:", e);
+        return c.json({ error: "Failed to fetch household members" }, 500);
     }
 });
 
