@@ -21,7 +21,11 @@ request:
     - name: householdId
       value: t57kqxcqp7jmjinx4dfkkvky
     - name: taskId
-      value: asqngxv0xyd73ggeq6vqo4gv
+      value: r6zdafwbym1vg2k07lnskhim
+    - name: userid
+      value: inGfHPUYJUDkdYeZ6JvSbeaPcHGUsMgY
+    - name: memberId
+      value: cys0wuai7wjkqlb5utfwhn44
 bundled: false
 extensions:
   bruno:

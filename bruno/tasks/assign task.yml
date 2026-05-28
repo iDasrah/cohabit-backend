@@ -1,0 +1,21 @@
+info:
+  name: assign task
+  type: http
+  seq: 6
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/api/tasks/{{taskId}}/assign"
+  body:
+    type: json
+    data: |-
+      {
+        "assigneeId": "{{memberId}}"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

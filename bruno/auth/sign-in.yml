@@ -1,0 +1,25 @@
+info:
+  name: sign-in
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/auth/sign-in/email"
+  headers:
+    - name: Origin
+      value: "{{baseUrl}}"
+  body:
+    type: json
+    data: |-
+      {
+        "email": "matheo@cohabit.com",
+        "password": "Abcd123."
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
