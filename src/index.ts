@@ -1,12 +1,15 @@
 import { serve } from "@hono/node-server";
 import { Hono } from "hono";
 import { prisma } from "./lib/prisma";
+import {auth} from "./lib/auth";
 
-const app = new Hono();
+const app = new Hono().basePath("/api");
+
+app.on(["POST", "GET"], "/auth/**", (c) => auth.handler(c.req.raw));
 
 app.get("/", (c) => {
   return c.json({
-    message: "hello from create-prisma + hono",
+    message: "hello cohabit!",
   });
 });
 
