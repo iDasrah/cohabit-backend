@@ -18,6 +18,10 @@ request:
   variables:
     - name: baseUrl
       value: http://localhost:3000
+    - name: householdId
+      value: t57kqxcqp7jmjinx4dfkkvky
+    - name: taskId
+      value: asqngxv0xyd73ggeq6vqo4gv
 bundled: false
 extensions:
   bruno:
