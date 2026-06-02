@@ -116,31 +116,6 @@ householdRouter.post("/join", async (c) => {
     }
 });
 
-// get household members
-householdRouter.get("/:householdId/members", memberGuard, async (c) => {
-    const householdId = c.req.param('householdId');
-
-    try {
-        const members = await prisma.householdMember.findMany({
-            where: { householdId },
-            include: {
-                user: {
-                    select: {
-                        id: true,
-                        name: true,
-                        email: true,
-                    }
-                }
-            }
-        });
-
-        return c.json(members);
-    } catch (e) {
-        console.error("Error fetching household members:", e);
-        return c.json({ error: "Failed to fetch household members" }, 500);
-    }
-});
-
 // update household
 householdRouter.put("/:householdId", adminGuard, async (c) => {
     const householdId = c.req.param('householdId');

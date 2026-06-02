@@ -5,6 +5,7 @@ import {auth} from "./lib/auth";
 import householdRouter from "./handlers/household";
 import type {HonoAppContext} from "./types/api";
 import taskRouter from "./handlers/task";
+import householdMemberRouter from "./handlers/household-member";
 
 const app = new Hono<HonoAppContext>().basePath("/api");
 
@@ -54,6 +55,7 @@ app.get("/session", (c) => {
 
 app.route('/households', householdRouter);
 app.route('/households/:householdId/tasks', taskRouter);
+app.route('/households/:householdId/members', householdMemberRouter);
 
 const rawPort = (process.env.PORT ?? "").trim();
 const parsedPort = rawPort.length > 0 ? Number(rawPort) : Number.NaN;
