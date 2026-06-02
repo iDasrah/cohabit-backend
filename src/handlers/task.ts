@@ -2,18 +2,15 @@ import {Hono} from "hono";
 import type {HonoAppContext} from "../types/api";
 import prisma from "../lib/prisma";
 import {assignTaskSchema, completeTaskSchema, createTaskSchema} from "../validation/task";
+import {authGuard} from "../middlewares/auth-guard";
 
 const taskRouter = new Hono<HonoAppContext>();
+
+taskRouter.use("*", authGuard);
 
 // get all tasks for a household
 taskRouter.get('/', async (c) => {
     const householdId = c.req.param('householdId');
-    const session = c.get("session");
-    const user = c.get("user");
-
-    if (!session || !user) {
-        return c.json({ error: "Unauthorized" }, 401);
-    }
 
     const tasks = await prisma.task.findMany({
         where: {
@@ -28,12 +25,6 @@ taskRouter.get('/', async (c) => {
 taskRouter.get('/:taskId', async (c) => {
     const householdId = c.req.param('householdId');
     const taskId = c.req.param('taskId');
-    const session = c.get("session");
-    const user = c.get("user");
-
-    if (!session || !user) {
-        return c.json({ error: "Unauthorized" }, 401);
-    }
 
     const task = await prisma.task.findFirst({
         where: {
@@ -52,12 +43,6 @@ taskRouter.get('/:taskId', async (c) => {
 // create a new task
 taskRouter.post('/', async (c) => {
     const body = await c.req.json();
-    const session = c.get("session");
-    const user = c.get("user");
-
-    if (!session || !user) {
-        return c.json({ error: "Unauthorized" }, 401);
-    }
 
     try {
         const data = createTaskSchema.parse(body);
@@ -78,13 +63,7 @@ taskRouter.post('/', async (c) => {
 // update a task by id
 taskRouter.put('/:taskId', async (c) => {
     const body = await c.req.json();
-    const session = c.get("session");
-    const user = c.get("user");
     const taskId = c.req.param('taskId');
-
-    if (!session || !user) {
-        return c.json({ error: "Unauthorized" }, 401);
-    }
 
     try {
         const data = createTaskSchema.partial().parse(body);
@@ -107,13 +86,8 @@ taskRouter.put('/:taskId', async (c) => {
 
 // delete a task by id
 taskRouter.delete('/:taskId', async (c) => {
-    const session = c.get("session");
     const user = c.get("user");
     const taskId = c.req.param('taskId');
-
-    if (!session || !user) {
-        return c.json({ error: "Unauthorized" }, 401);
-    }
 
     try {
         const household = await prisma.task.findUnique({
@@ -128,7 +102,7 @@ taskRouter.delete('/:taskId', async (c) => {
         const userRole = await prisma.householdMember.findUnique({
             where: {
                 userId_householdId: {
-                    userId: user.id,
+                    userId: user!.id,
                     householdId: household?.householdId ?? "",
                 }
             }
@@ -154,13 +128,7 @@ taskRouter.delete('/:taskId', async (c) => {
 // assign a task
 taskRouter.put('/:taskId/assign', async (c) => {
     const body = await c.req.json();
-    const session = c.get("session");
-    const user = c.get("user");
     const taskId = c.req.param('taskId');
-
-    if (!session || !user) {
-        return c.json({ error: "Unauthorized" }, 401);
-    }
 
     try {
         const {assigneeId} = assignTaskSchema.parse(body);
@@ -188,13 +156,8 @@ taskRouter.put('/:taskId/assign', async (c) => {
 // complete a task
 taskRouter.put('/:taskId/complete', async (c) => {
     const body = await c.req.json();
-    const session = c.get("session");
     const user = c.get("user");
     const taskId = c.req.param('taskId');
-
-    if (!session || !user) {
-        return c.json({ error: "Unauthorized" }, 401);
-    }
 
     try {
         const data = completeTaskSchema.parse(body);
@@ -211,7 +174,7 @@ taskRouter.put('/:taskId/complete', async (c) => {
         const member = await prisma.householdMember.findUnique({
             where: {
                 userId_householdId: {
-                    userId: user.id,
+                    userId: user!.id,
                     householdId: household?.householdId ?? "",
                 }
             }

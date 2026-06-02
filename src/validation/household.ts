@@ -9,7 +9,6 @@ export const createHouseholdSchema = z.object({
 });
 
 export const joinHouseholdSchema = z.object({
-    sessionToken: z.string().min(1, "Session token is required"),
     inviteCode: z.string().min(1, "Invite code is required"),
     role: z.enum(HouseholdMemberRole, {
         error: "Invalid household member role. Must be either 'ADMIN' or 'MEMBER'",

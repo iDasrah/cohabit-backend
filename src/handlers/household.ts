@@ -3,8 +3,11 @@ import {createHouseholdSchema, joinHouseholdSchema} from "../validation/househol
 import prisma from "../lib/prisma";
 import {createUniqueInviteCode} from "../lib/utils";
 import type {HonoAppContext} from "../types/api";
+import {authGuard} from "../middlewares/auth-guard";
 
 const householdRouter = new Hono<HonoAppContext>();
+
+householdRouter.use("*", authGuard);
 
 // create a new household
 householdRouter.post("/", async (c) => {
@@ -32,19 +35,10 @@ householdRouter.post("/", async (c) => {
 // join a household using an invite code
 householdRouter.post("/join", async (c) => {
     const body = await c.req.json();
-    const session = c.get("session");
     const user = c.get("user");
 
-    if (!session || !user) {
-        return c.json({ error: "Unauthorized" }, 401);
-    }
-
     try {
-        const { inviteCode, role } = joinHouseholdSchema.parse({
-            sessionToken: session.token,
-            inviteCode: body.inviteCode,
-            role: body.role
-        });
+        const { inviteCode, role } = joinHouseholdSchema.parse(body);
 
         const household = await prisma.household.findUnique({
             where: { inviteCode },
@@ -57,7 +51,7 @@ householdRouter.post("/join", async (c) => {
         const newMember = await prisma.householdMember.create({
             data: {
                 user: {
-                    connect: { id: user.id },
+                    connect: { id: user?.id },
                 },
                 household: {
                     connect: { id: household.id },
@@ -75,13 +69,7 @@ householdRouter.post("/join", async (c) => {
 
 // get household members
 householdRouter.get("/:householdId/members", async (c) => {
-    const session = c.get("session");
-    const user = c.get("user");
     const householdId = c.req.param('householdId');
-
-    if (!session || !user) {
-        return c.json({ error: "Unauthorized" }, 401);
-    }
 
     try {
         const members = await prisma.householdMember.findMany({
