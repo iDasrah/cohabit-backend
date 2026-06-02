@@ -1,11 +1,13 @@
 import {Hono} from "hono";
 import type {HonoAppContext} from "../types/api";
 import prisma from "../lib/prisma";
-import {assignTaskSchema, completeTaskSchema, createTaskSchema} from "../validation/task";
+import {assignTaskSchema, completeTaskSchema, createTaskSchema, updateTaskSchema} from "../validation/task";
 import {authGuard} from "../middlewares/auth-guard";
 import {memberGuard} from "../middlewares/member-guard";
 import {adminGuard} from "../middlewares/admin-guard";
 import {z} from "zod";
+import {getNextDueDate, shuffleArray} from "../lib/utils";
+import {TaskRecurrence} from "../generated/prisma/enums";
 
 const taskRouter = new Hono<HonoAppContext>();
 
@@ -56,13 +58,29 @@ taskRouter.get('/:taskId', memberGuard, async (c) => {
 // create a new task
 taskRouter.post('/', adminGuard, async (c) => {
     const body = await c.req.json();
+    const householdId = c.req.param('householdId');
 
     try {
         const data = createTaskSchema.parse(body);
 
+        if (data.recurrence !== TaskRecurrence.UNIQUE) {
+            const members = await prisma.householdMember.findMany({
+                where: {
+                    householdId: householdId,
+                },
+                select: {
+                    id: true
+                }
+            });
+
+            data.rotationOrder = shuffleArray(members.map(member => member.id));
+            data.currentAssigneeId = data.rotationOrder[0];
+        }
+
         const newTask = await prisma.task.create({
             data: {
                 ...data,
+                householdId: householdId!
             },
         });
 
@@ -83,7 +101,7 @@ taskRouter.put('/:taskId', adminGuard, async (c) => {
     const taskId = c.req.param('taskId');
 
     try {
-        const data = createTaskSchema.partial().parse(body);
+        const data = updateTaskSchema.parse(body);
 
         const updatedTask = await prisma.task.update({
             where: {
@@ -158,26 +176,18 @@ taskRouter.put('/:taskId/assign', adminGuard, async (c) => {
 // complete a task
 taskRouter.put('/:taskId/complete', memberGuard, async (c) => {
     const body = await c.req.json();
+    const householdId = c.req.param('householdId');
     const user = c.get("user");
     const taskId = c.req.param('taskId');
 
     try {
         const data = completeTaskSchema.parse(body);
 
-        const household = await prisma.task.findUnique({
-            where: {
-                id: taskId,
-            },
-            select: {
-                householdId: true,
-            }
-        });
-
         const member = await prisma.householdMember.findUnique({
             where: {
                 userId_householdId: {
                     userId: user!.id,
-                    householdId: household?.householdId ?? "",
+                    householdId: householdId!,
                 }
             }
         });
@@ -200,12 +210,33 @@ taskRouter.put('/:taskId/complete', memberGuard, async (c) => {
                 },
                 member: {
                     connect: {
-                        id: member?.id ?? "",
+                        id: member?.id,
                     }
                 },
                 ...data
             }
         });
+
+        if (updatedTask.recurrence !== "UNIQUE") {
+            const nextDueDate = getNextDueDate(updatedTask.dueDate, updatedTask.recurrence);
+            const rotationOrder = updatedTask.rotationOrder;
+            const nextRotationIndex = (updatedTask.currentRotationIndex + 1) % rotationOrder.length;
+            const nextAssigneeId = rotationOrder[nextRotationIndex];
+
+            await prisma.task.create({
+                data: {
+                    title: updatedTask.title,
+                    description: updatedTask.description,
+                    recurrence: updatedTask.recurrence,
+                    status: "TODO",
+                    rotationOrder: rotationOrder,
+                    currentAssigneeId: nextAssigneeId,
+                    currentRotationIndex: nextRotationIndex,
+                    dueDate: nextDueDate,
+                    householdId: updatedTask.householdId,
+                }
+            });
+        }
 
         return c.json({updatedTask, taskCompletion});
     } catch (e) {

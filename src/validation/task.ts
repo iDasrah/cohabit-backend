@@ -2,7 +2,6 @@ import {z} from "zod";
 import {TaskRecurrence, TaskStatus} from "../generated/prisma/enums";
 
 export const createTaskSchema = z.object({
-    householdId: z.string().min(1, "Household ID is required"),
     title: z.string().min(1, "Task title is required"),
     description: z.string().optional(),
     recurrence: z.enum(TaskRecurrence, {
@@ -11,6 +10,7 @@ export const createTaskSchema = z.object({
     status: z.enum(TaskStatus, {
         error: "Invalid task status. Must be 'TODO', 'PENDING', or 'DONE'",
     }).optional(),
+    rotationOrder: z.array(z.string()).optional(),
     currentAssigneeId: z.string().optional(),
     dueDate: z.iso.datetime()
 });
@@ -24,6 +24,7 @@ export const updateTaskSchema = z.object({
     status: z.enum(TaskStatus, {
         error: "Invalid task status. Must be 'TODO', 'PENDING', or 'DONE'",
     }).optional(),
+    rotationOrder: z.array(z.string()).optional(),
     currentAssigneeId: z.string().optional(),
     dueDate: z.iso.datetime().optional()
 });
