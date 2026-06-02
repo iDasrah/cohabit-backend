@@ -1,4 +1,4 @@
-import { createMiddleware} from "hono/factory";
+import {createMiddleware} from "hono/factory";
 import type {HonoAppContext} from "../types/api";
 
 export const authGuard = createMiddleware<HonoAppContext>(async (c, next) => {
