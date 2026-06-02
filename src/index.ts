@@ -53,7 +53,7 @@ app.get("/session", (c) => {
 });
 
 app.route('/households', householdRouter);
-app.route('/tasks', taskRouter);
+app.route('/households/:householdId/tasks', taskRouter);
 
 const rawPort = (process.env.PORT ?? "").trim();
 const parsedPort = rawPort.length > 0 ? Number(rawPort) : Number.NaN;
