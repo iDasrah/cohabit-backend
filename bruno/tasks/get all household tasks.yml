@@ -5,11 +5,7 @@ info:
 
 http:
   method: GET
-  url: "{{baseUrl}}/api/tasks?householdId={{householdId}}"
-  params:
-    - name: householdId
-      value: "{{householdId}}"
-      type: query
+  url: "{{baseUrl}}/api/households/{{householdId}}/tasks"
   auth: inherit
 
 settings:

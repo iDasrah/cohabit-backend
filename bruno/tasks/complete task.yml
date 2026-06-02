@@ -5,7 +5,10 @@ info:
 
 http:
   method: PUT
-  url: "{{baseUrl}}/api/tasks/{{taskId}}/complete"
+  url: "{{baseUrl}}/api/households/{{householdId}}/tasks/{{taskId}}/complete"
+  body:
+    type: json
+    data: "{}"
   auth: inherit
 
 settings:

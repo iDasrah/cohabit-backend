@@ -15,17 +15,20 @@ config:
       bypassProxy: ""
 
 request:
+  headers:
+    - name: Origin
+      value: "{{baseUrl}}"
   variables:
     - name: baseUrl
       value: http://localhost:3000
     - name: householdId
-      value: t57kqxcqp7jmjinx4dfkkvky
+      value: jx8pri0qm6lggvqndz6py2v8
     - name: taskId
-      value: r6zdafwbym1vg2k07lnskhim
+      value: zeogeiel6fn7drnhafhpdf3c
     - name: userid
       value: inGfHPUYJUDkdYeZ6JvSbeaPcHGUsMgY
     - name: memberId
-      value: cys0wuai7wjkqlb5utfwhn44
+      value: hyz63l8h3dilvtcsmewnzm53
 bundled: false
 extensions:
   bruno:

@@ -5,7 +5,7 @@ info:
 
 http:
   method: POST
-  url: "{{baseUrl}}/api/tasks"
+  url: "{{baseUrl}}/api/households/{{householdId}}/tasks"
   body:
     type: json
     data: |-
