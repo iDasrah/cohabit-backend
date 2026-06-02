@@ -1,11 +1,11 @@
 info:
-  name: get household members
+  name: remove member
   type: http
   seq: 3
 
 http:
-  method: GET
-  url: "{{baseUrl}}/api/households/{{householdId}}/members"
+  method: DELETE
+  url: "{{baseUrl}}/api/households/{{householdId}}/members/{{memberId}}"
   auth: inherit
 
 settings:
