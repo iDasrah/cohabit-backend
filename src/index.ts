@@ -9,7 +9,7 @@ import householdMemberRouter from "./handlers/household-member";
 
 const app = new Hono<HonoAppContext>().basePath("/api");
 
-app.use("/auth/**", cors({
+app.use("/auth/*", cors({
     origin: "*",
     allowMethods: ["POST", "GET", "OPTIONS"],
     allowHeaders: ["Content-Type", "Authorization"],
@@ -18,22 +18,20 @@ app.use("/auth/**", cors({
     credentials: true
 }));
 
+app.on(["POST", "GET"], "/auth/*", (c) => auth.handler(c.req.raw));
+
 app.use("*", async (c, next) => {
     const session = await auth.api.getSession({ headers: c.req.raw.headers });
 
     if (!session) {
         c.set("user", null);
         c.set("session", null);
-        await next();
-        return;
+    } else {
+        c.set("user", session.user);
+        c.set("session", session.session);
     }
-
-    c.set("user", session.user);
-    c.set("session", session.session);
     await next();
 });
-
-app.on(["POST", "GET"], "/auth/**", (c) => auth.handler(c.req.raw));
 
 app.get("/", (c) => {
     return c.json({
@@ -53,9 +51,9 @@ app.get("/session", (c) => {
     });
 });
 
-app.route('/households', householdRouter);
 app.route('/households/:householdId/tasks', taskRouter);
 app.route('/households/:householdId/members', householdMemberRouter);
+app.route('/households', householdRouter);
 
 const rawPort = (process.env.PORT ?? "").trim();
 const parsedPort = rawPort.length > 0 ? Number(rawPort) : Number.NaN;
