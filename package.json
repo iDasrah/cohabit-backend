@@ -13,6 +13,7 @@
     "db:seed": "bun --env-file=.env ./node_modules/.bin/prisma db seed"
   },
   "dependencies": {
+    "@better-auth/expo": "^1.6.14",
     "@better-auth/prisma-adapter": "^1.6.11",
     "@hono/node-server": "^1.19.9",
     "@prisma/adapter-pg": "^7.8.0",

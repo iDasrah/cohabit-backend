@@ -18,6 +18,9 @@ request:
   headers:
     - name: Origin
       value: "{{baseUrl}}"
+  auth:
+    type: bearer
+    token: Dy0OGmRnjbWqcEpHSqIJEBhdZOQpYl75
   variables:
     - name: baseUrl
       value: http://localhost:3000
