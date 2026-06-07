@@ -1,0 +1,20 @@
+info:
+  name: test invite code
+  type: http
+  seq: 6
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/households/invite/check/{{inviteCode}}"
+  auth: inherit
+
+runtime:
+  variables:
+    - name: inviteCode
+      value: W5H2OM
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
