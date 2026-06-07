@@ -11,6 +11,26 @@ import {adminGuard} from "../middlewares/admin-guard";
 
 const householdRouter = new Hono<HonoAppContext>();
 
+// test inviteCode validity
+householdRouter.get("/invite/check/:inviteCode", async (c) => {
+    const inviteCode = c.req.param('inviteCode');
+
+    try {
+        const household = await prisma.household.findUnique({
+            where: { inviteCode },
+        });
+
+        if (!household) {
+            return c.json({ error: "Invalid invite code" }, 404);
+        }
+
+        return c.json({ householdName: household.name }, 200);
+    } catch (e) {
+        console.error("Error validating invite code:", e);
+        return c.json({error: "Failed to validate invite code"}, 500);
+    }
+})
+
 householdRouter.use("*", authGuard);
 
 // get household details
