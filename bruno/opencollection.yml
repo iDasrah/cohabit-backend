@@ -20,7 +20,7 @@ request:
       value: "{{baseUrl}}"
   auth:
     type: bearer
-    token: ""
+    token: 6nkC1dzoVK2jbTI7FzCS6fwZ7AnQLfLf
   variables:
     - name: baseUrl
       value: http://localhost:3000
